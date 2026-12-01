@@ -1,0 +1,100 @@
+'''''
+
+def print_name(name):
+    print(f"heelo {name}")
+
+def add_nums(num1, num2):
+    guess= int(input("enter a number between 1 and 10: "))
+    if guess == 10:
+        print("You guessed right")
+        return True
+    else:
+        print("You guessed wrong")
+        return False
+
+def main():
+    result = guess_number()
+
+def main():
+    if guess_number():
+        print_name("Awesome")
+    else:
+        print_name("Bad Luck")
+
+
+
+def main():
+    week6v2.main()
+    week6v2.print_name("Antonio")
+
+
+if __name__ == '__main__':
+    print("This is main: ", __name__)
+    main()
+
+'''''
+'''''
+mylist = ("Antonio", "Aman", "Sezimgul") # a list
+weapons = ["Sword", "Knife", "Axe"]
+powers = ["Elevate", "Decieve", "Inv"]
+
+mydict = {"name1":"Antonio", "powers":["Elevate", "Decieve", "Inv"], "weapons":["Sword", "Knife", "Axe" ],"lang":"Python", "loc":"Wheeling", "points":10}
+
+for key, value in mydict.items():
+    print(f"{key}: {value}")
+
+if mydict["points"] < 110:
+    print("Not enough points")
+
+
+
+# for name in mylist:
+#    print(name)
+
+# for _ in range(1,5):
+#  print(_)
+#    print("Hello world")
+
+'''''
+'''''
+# While loops
+
+continue_playing = True
+while continue_playing:
+    answer = input("Do you wabt to play again? (y/n): ")
+    if answer == "y":
+        print("Lets play again!")
+    else:
+        continue_playing = False
+
+num = 0
+while num<=5:
+    print("Hello world")
+    num= num+1 # num +=1
+'''''
+
+'''''
+def sqr_area():
+    side = float(input('Enter the side of the square: '))
+    area = side * side
+    print('The area of the square is', area)
+sqr_area()
+
+def rect_area():
+    a = float(input('Enter the length of the rectangle: '))
+    b = float(input('Enter the width of the rectangle: '))
+    area = a * b
+    print('The area of the rectagle is', area)
+rect_area()
+
+def triangle_area():
+    s = float(input('Enter the base of the rectangle: '))
+    h = float(input('Enter the height of the rectangle: '))
+    area = s * h * 0.5
+    print('The area of the rectagle is', area)
+triangle_area()
+
+'''''
+
+import random
+ran_int = random.randint(a1, b:10)
