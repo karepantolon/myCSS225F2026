@@ -1,0 +1,342 @@
+"""The Lighthouse of Harrowmere - complete text adventure (single file).
+Run: python harrowmere.py"""
+from random import shuffle
+
+
+# ==================== CHAPTER 1 ====================
+npcName = ""
+response = ""
+
+
+def new_state():
+    return {"name": "Enfys", "health": 100, "coins": 0, "lantern": False,
+            "page": False, "key": False, "map": False, "charm": False,
+            "lens": False, "lamp_lit": False}
+
+
+def ask(prompt, valid):
+    while True:
+        choice = input(prompt).strip().lower()
+        if choice in valid:
+            return choice
+        print("Please choose one of:", ", ".join(valid))
+
+
+def villager(state):
+    """Talk module: random local tells their version of the uncle's death."""
+    global npcName, response
+    versions = {
+        "Dexter": "The innkeeper: 'Your uncle drowned. Sad, but the sea takes what it wants.'",
+        "Ryan": "The baker: 'He was sick for weeks. Never left that tower.'",
+        "Dawn": "The net-mender: 'Drowned? Ha. Ask who he argued with that night.'",
+    }
+    greetings = ["Hi", "Are you a hero?", "Are you from this village?"]
+    npcNameChoice = list(versions.keys())
+    shuffle(npcNameChoice)
+    npcName = npcNameChoice[0]
+    shuffle(greetings)
+    print(f"\n{npcName}: {greetings[0]}. Want to talk?")
+    if ask("Talk? (y/n): ", ["y", "n"]) == "y":
+        response = versions[npcName]
+        print(response)
+    else:
+        print(f"{npcName}: Goodbye.")
+
+
+def task(state):
+    """Task module: haul crates for the harbormaster."""
+    tasks = ["Haul crates for the harbormaster (+15 coins and a lantern)",
+             "Mend a torn net (+5 coins)"]
+    print("\nTasks available:")
+    for i, t in enumerate(tasks, 1):
+        print(f"  {i}. {t}")
+    pick = ask("Choose 1, 2 or 0 to decline: ", ["0", "1", "2"])
+    if pick == "1":
+        state["coins"] += 15
+        state["lantern"] = True
+        print("The harbormaster nods and hands you a lantern. Coins:", state["coins"])
+    elif pick == "2":
+        state["coins"] += 5
+        print("A small job, a small payment. Coins:", state["coins"])
+    else:
+        print("'Come back when you need work.'")
+
+
+def stay(state):
+    """Stay module: rest at the inn and read the notice board."""
+    state["health"] = 100
+    print("\nYou rest at the inn. Health restored to 100.")
+    print("Notice board: 'LIGHTHOUSE DARK. KEEPER MISSING. STAY INDOORS AFTER DUSK.'")
+
+
+def travel():
+    """Travel module: returns True if Enfys climbs to the lighthouse."""
+    return ask("\nClimb the cliff path to the lighthouse? (y/n): ", ["y", "n"]) == "y"
+
+
+def run_chapter1(state=None):
+    """Runs Chapter 1. Returns the next chapter number."""
+    state = state or new_state()
+    print("\n=== CHAPTER 1 ===")
+    print("The ferry left Enfys on the dock without a word. Behind her, the fog swallowed the sea whole.")
+    print("Harrowmere at dusk. Doors bolted. The lighthouse stands dark on the cliff.")
+    while True:
+        print("\nActions: 1) Talk to locals  2) Take on tasks  3) Stay at inn  4) Climb cliff path")
+        action = ask("> ", ["1", "2", "3", "4"])
+        if action == "1":
+            villager(state)
+        elif action == "2":
+            task(state)
+        elif action == "3":
+            stay(state)
+        elif travel():
+            return 2
+
+
+# ==================== CHAPTER 2 ====================
+def search_room(state):
+    """Search module: finds the logbook page and brass key once."""
+    if state["page"]:
+        print("\nYou have already searched. Nothing else here.")
+        return
+    clues = ["Torn paper hides under the bed.", "A drawer was pried open.", "Ash in the stove."]
+    shuffle(clues)
+    print("\n" + clues[0])
+    state["page"] = True
+    state["key"] = True
+    print("You find a torn logbook page and a brass key.")
+
+
+def try_desk(state):
+    """Desk module: opens only with the key and reveals the cave map."""
+    if state["key"]:
+        state["map"] = True
+        print("\nThe key turns. Inside: a map of the sea caves.")
+    else:
+        print("\nThe desk is locked.")
+
+
+def climb_tower():
+    """Tower module: gives the first real clue."""
+    print("\nAt the top the lamp is cold. The lens is missing. Someone took it.")
+
+
+def follow_map(state):
+    """Travel module: returns True if the map lets Enfys head to the shore."""
+    if state["map"]:
+        return True
+    print("\nYou don't know where to look.")
+    return False
+
+
+def run_chapter2(state=None):
+    """Runs Chapter 2. Returns the next chapter number."""
+    state = state or new_state()
+    print("\n=== CHAPTER 2 ===")
+    print("The path to the lighthouse was slick with salt. Somewhere above, a shutter banged in time with her heartbeat.")
+    print("The door is unlocked. The keeper's room is ransacked. A locked desk sits under the window.")
+    while True:
+        print("\nActions: 1) Search room  2) Try desk  3) Climb tower  4) Follow map to shore  5) Return to village")
+        action = ask("> ", ["1", "2", "3", "4", "5"])
+        if action == "1":
+            search_room(state)
+        elif action == "2":
+            try_desk(state)
+        elif action == "3":
+            climb_tower()
+        elif action == "4":
+            if follow_map(state):
+                return 3
+        else:
+            return 1
+
+
+# ==================== CHAPTER 3 ====================
+def confront_figure(state):
+    """Confront module: the net-mender confesses and gives a cave charm."""
+    if state["charm"]:
+        print("\n'I've told you all I know.'")
+        return
+    print("\nThe net-mender confesses: she saw your uncle argue with the harbormaster.")
+    state["charm"] = True
+    print("She presses a cave charm into your hand.")
+
+
+def left_cave(state):
+    """Left cave module: dead end, the tide forces Enfys out and she loses supplies."""
+    print("\nDead end. The tide rises and forces you out.")
+    state["coins"] = 0
+    print("You lose your supplies. Coins: 0")
+
+
+def right_cave(state):
+    """Right cave module: lantern decides between safe retreat and death.
+    Returns True if Enfys survives."""
+    if state["lantern"]:
+        print("\nYour lantern shows a collapsing tunnel. You back out safely.")
+        return True
+    print("\nThe tunnel collapses. GAME OVER.")
+    return False
+
+
+def run_chapter3(state=None):
+    """Runs Chapter 3. Returns the next chapter number."""
+    state = state or new_state()
+    print("\n=== CHAPTER 3 ===")
+    print("The tide had gone out farther than it should, leaving the rocks bare and the cave mouths gaping.")
+    print("Three sea caves. A lone figure watches from the rocks.")
+    while True:
+        print("\nActions: 1) Confront figure  2) Left cave  3) Right cave  4) Middle cave  5) Back up cliff")
+        action = ask("> ", ["1", "2", "3", "4", "5"])
+        if action == "1":
+            confront_figure(state)
+        elif action == "2":
+            left_cave(state)
+        elif action == "3":
+            if not right_cave(state):
+                state["health"] = 100
+                print("Restarting Chapter 3...")
+        elif action == "4":
+            return 4
+        else:
+            return 2
+
+
+# ==================== CHAPTER 4 ====================
+def fight(state):
+    """Fight module: wins only with the charm AND the logbook page.
+    Returns True if Enfys wins."""
+    taunts = ["'You should have stayed on the ferry.'", "'Your uncle begged too.'"]
+    shuffle(taunts)
+    print("\nThe harbormaster sneers:", taunts[0])
+    if state["charm"] and state["page"]:
+        state["lens"] = True
+        print("The charm glows and the page proves his guilt. He falls back. You take the lens.")
+        return True
+    print("You are overpowered. GAME OVER.")
+    state["health"] = 100
+    return False
+
+
+def bargain():
+    """Bargain module: returns True if Enfys accepts (bad ending)."""
+    print("\nThe harbormaster offers a share of the profits.")
+    if ask("Accept? (y/n): ", ["y", "n"]) == "y":
+        print("BAD ENDING: Enfys joins the smugglers. GAME OVER.")
+        return True
+    print("He scowls. The offer is gone.")
+    return False
+
+
+def sneak(state):
+    """Sneak module: grabs the lens and starts a chase."""
+    state["lens"] = True
+    print("\nYou slip past, grab the lens and run. Footsteps pound behind you.")
+
+
+def retreat():
+    print("\nYou back away. The lens stays hidden.")
+
+
+def run_chapter4(state=None):
+    """Runs Chapter 4. Returns the next chapter number (0 = game ends)."""
+    state = state or new_state()
+    print("\n=== CHAPTER 4 ===")
+    print("The cave breathed in and out like something alive. Water dripped, and beneath it, a faint metallic ringing.")
+    print("Stolen goods line the walls. The lens sits in a crate. The harbormaster steps from the shadows.")
+    while True:
+        print("\nActions: 1) Fight  2) Bargain  3) Sneak around him  4) Retreat")
+        action = ask("> ", ["1", "2", "3", "4"])
+        if action == "1":
+            if fight(state):
+                return 5
+        elif action == "2":
+            if bargain():
+                return 0
+        elif action == "3":
+            sneak(state)
+            return 5
+        else:
+            retreat()
+            return 3
+
+
+# ==================== CHAPTER 5 ====================
+def install_lens(state):
+    """Install module: relights the lamp and wins the game."""
+    state["lamp_lit"] = True
+    print("\nThe lens clicks into place. The lamp blazes. The harbormaster is exposed.")
+    print("YOU WIN.")
+
+
+def show_page(state):
+    """Show-page module: villagers confirm the truth if Enfys has the page."""
+    if state["page"]:
+        print("\nThe villagers read the page. They confirm the truth and honor your uncle.")
+    else:
+        print("\nYou have nothing to show.")
+
+
+def hesitate():
+    print("\nYou freeze. A ship runs aground in the fog. BAD ENDING. Restarting at the tower...")
+
+
+def epilogue(state):
+    """Free-roam module: talk to locals or take tasks as the new keeper."""
+    lines = ["'Good to see the light again.'", "'Your uncle would be proud.'", "'Fog's thinning, keeper.'"]
+    while True:
+        choice = ask("\nEpilogue: 1) Talk  2) Task  3) Leave: ", ["1", "2", "3"])
+        if choice == "1":
+            shuffle(lines)
+            print(lines[0])
+        elif choice == "2":
+            state["coins"] += 10
+            print("You trim the wick and polish the lens. Coins:", state["coins"])
+        else:
+            return
+
+
+def stay_as_keeper(state):
+    if state["lamp_lit"]:
+        epilogue(state)
+        return True
+    print("\nThe lamp must burn first.")
+    return False
+
+
+def run_chapter5(state=None):
+    """Runs Chapter 5. Returns 0 when the game ends."""
+    state = state or new_state()
+    print("\n=== CHAPTER 5 ===")
+    print("The lens was heavy and cold in her arms. Above her, the fog pressed against the glass, waiting.")
+    print("The villagers watch from the cliff path. A ship's horn sounds in the dark.")
+    while True:
+        print("\nActions: 1) Install lens  2) Show logbook page  3) Hesitate  4) Stay as keeper  5) End game")
+        action = ask("> ", ["1", "2", "3", "4", "5"])
+        if action == "1":
+            install_lens(state)
+        elif action == "2":
+            show_page(state)
+        elif action == "3":
+            hesitate()
+        elif action == "4":
+            stay_as_keeper(state)
+        else:
+            return 0
+
+
+# ==================== MAIN LOOP ====================
+chapters = {1: run_chapter1, 2: run_chapter2, 3: run_chapter3,
+            4: run_chapter4, 5: run_chapter5}
+
+
+def main():
+    state = new_state()
+    current = 1
+    while current:
+        current = chapters[current](state)
+    print("\nThanks for playing.")
+
+
+if __name__ == "__main__":
+    main()
