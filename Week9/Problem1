@@ -1,0 +1,9 @@
+# Author: Aman Osmonov
+# Date: December 4, 2026
+# Problem 1
+# Description: An infinite loop that prints "Infinite" forever.
+
+# This loop never ends by design. To stop it, press Ctrl+C in the
+# terminal (in IDLE, press Ctrl+C in the shell window).
+while True:
+    print("Infinite")
