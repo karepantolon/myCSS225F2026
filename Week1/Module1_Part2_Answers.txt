@@ -1,0 +1,94 @@
+Module 1 - Part 2: Documentation
+Author: Aman Osmonov
+Date: December 4, 2026
+
+Note: I opened both repositories and read their README.md files
+directly, so the answers below describe what is actually there.
+
+----------------------------------------------------------------------
+QUESTION 1
+For https://github.com/sinwar/flaskr, what can you tell about this
+project based on its README.md?
+----------------------------------------------------------------------
+
+Almost nothing. The README.md is a single line (9 bytes) that contains
+only the heading "# flaskr". It has no description, no purpose, no
+installation steps, no usage instructions, no contact or help
+information and no license.
+
+What the README tells us:
+  - The project is called "flaskr".
+
+What the README does NOT tell us:
+  - What the project does or why it exists.
+  - How to install, configure or run it.
+  - Who maintains it or where to get help.
+
+Anything beyond the name has to be guessed from outside the README.
+The repository page itself also has no description, website or topics.
+The file list (flaskr.py, schema.sql, flaskr.db, and the templates and
+static folders) suggests a small Flask web application with a SQLite
+database, which matches the well-known "Flaskr" tutorial blog app. This
+is only an inference from the file names, not something the README
+states. The repository is small (4 commits, 3 forks, 0 stars), which
+fits a personal or learning project.
+
+Conclusion: the README is a placeholder and is not useful
+documentation. A visitor cannot learn what the project is or how to
+use it without reading the source code.
+
+----------------------------------------------------------------------
+QUESTION 2
+For https://github.com/shantnu/RedditBot, does its README clearly
+include the standard README elements? If not, what is missing?
+----------------------------------------------------------------------
+
+The README is better than the one in Question 1, but it only covers
+some of the standard elements.
+
+Content of the README: a title ("RedditBot"), the line "A simple Reddit
+bot in Python.", a short explanation of what a software bot is (a
+program that interacts with websites on its own, which runs in the
+background, watches a site and can reply, upvote or do other tasks when
+it sees a change), and a link to an external tutorial
+(pythonforengineers.com) that explains how to build the bot.
+
+Standard element checklist:
+
+1. What the project does - YES.
+   It says it is a simple Reddit bot written in Python and explains
+   how the bot works.
+
+2. Why the project is useful - PARTIALLY.
+   It explains what bots can do (reply, upvote, monitor a site), which
+   hints at the value, but it does not say what problem this bot
+   solves or who should use it.
+
+3. How to get started - NO (only a pointer).
+   There are no installation steps, requirements (for example Python
+   version, the Reddit API library or Reddit API credentials) or usage
+   examples. The reader is sent to an external tutorial instead. If
+   that link breaks, the README gives no way to get started.
+
+4. Where to get help - NO.
+   The README does not mention issues, a wiki, a forum, an email
+   address or any other support channel. (The GitHub page has Issues
+   and Wiki tabs, but the README does not point to them.)
+
+5. Who maintains / contributes - NO.
+   The README does not name the maintainer or say how to contribute.
+   The owner (shantnu) is visible on GitHub, and a MIT LICENSE file
+   exists in the repository, but neither is mentioned in the README text.
+
+What is missing:
+  - A clear statement of the problem the bot solves.
+  - Prerequisites and installation instructions.
+  - Configuration steps (for example Reddit API credentials).
+  - A usage example or sample output.
+  - A "Getting help" section (issues, wiki, contact).
+  - Maintainer and contribution information, and a license mention.
+
+Conclusion: the README explains what the project is and links to a
+tutorial, but it does not fully include the standard elements. It is
+missing practical getting-started details, help information and
+maintainer information.
