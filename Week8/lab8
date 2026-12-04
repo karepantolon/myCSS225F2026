@@ -1,0 +1,72 @@
+# Author: Aman Osmonov
+# Date: December 4, 2026
+# Description: Checks which tasks a character can do, and why not.
+
+# --- Starter code (unchanged) ---
+class character:
+    def __init__(self, nickname, weapons, weaknesses):
+        self.nickname = nickname
+        self.weapons = weapons
+        self.weaknesses = weaknesses
+
+    def get_model(self):
+        return self.nickname
+
+    def get_year(self):
+        return self.weapons
+
+    def get_color(self):
+        return self. weaknesses
+
+    def profile(self):
+        return self.nickname, self.weapons, self. weaknesses
+
+player1 = character('','','')
+player1.nickname = 'Dragon Slayer'
+player1.weapons = ['pan', 'paper', 'idea', 'rope', 'groceries']
+player1.weaknesses = ['slow']
+for item in player1.weapons:
+    print("Item: ", item)
+
+for debuff in player1.weaknesses:
+    print("Debuff: ", debuff)
+
+# --- My code starts here ---
+
+# Checks each task for the player. A task passes only if the player
+# has every needed item AND none of the forbidden debuffs. Items and
+# debuffs are checked separately so the output shows why a task failed.
+def check_tasks(player):
+    # In the starter class, items are stored in get_year() (weapons)
+    # and debuffs are stored in get_color() (weaknesses).
+    player_items = set(player.get_year())
+    player_debuffs = set(player.get_color())
+
+    # task name: (needed items, forbidden debuffs)
+    tasks = {
+        "Task 1 (Climb a mountain)":
+            ({"rope", "coat", "first aid kit"}, {"slow"}),
+        "Task 2 (Cook a meal)":
+            ({"pan", "groceries"}, {"small"}),
+        "Task 3 (Write a book)":
+            ({"pen", "paper", "idea"}, {"confusion"}),
+    }
+
+    for task_name, (needed, forbidden) in tasks.items():
+        missing_items = needed - player_items
+        active_debuffs = forbidden & player_debuffs
+        items_ok = all(item in player_items for item in needed)
+        debuffs_ok = not active_debuffs
+
+        if items_ok and debuffs_ok:
+            print(task_name + ": PASS")
+        else:
+            print(task_name + ": FAIL")
+            if not items_ok:
+                print("  Missing items:", ", ".join(sorted(missing_items)))
+            if not debuffs_ok:
+                print("  Blocked by debuffs:", ", ".join(sorted(active_debuffs)))
+
+
+print()
+check_tasks(player1)
